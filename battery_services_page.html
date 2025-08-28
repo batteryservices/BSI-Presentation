@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battery Services International | Battery Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F2F2F2;
+            color: #333;
+        }
+        .header-bg {
+            background-color: #003F5C;
+        }
+        .text-primary { color: #003F5C; }
+        .text-secondary { color: #366E8A; }
+        .bg-accent { background-color: #7CB5D3; }
+        .service-list-item {
+            background-color: #E6F2F7;
+            border-left: 5px solid #366E8A;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            color: #003F5C;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .service-list-item:last-child {
+            margin-bottom: 0;
+        }
+        .service-list-item .icon {
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+            color: #003F5C;
+        }
+        .chart-container-specific {
+            position: relative;
+            width: 100%;
+            height: 350px; /* Adjust height for this specific chart */
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container-specific {
+                height: 450px;
+                max-height: 550px;
+            }
+        }
+        .nav-button {
+            background-color: #366E8A;
+            color: #FFFFFF;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        .nav-button:hover {
+            background-color: #003F5C;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="header-bg text-white p-8 shadow-lg">
+        <div class="flex flex-col items-center justify-center max-w-7xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-4">Battery Services International</h1>
+            <img src="batteryspecialistslogo.png" alt="Battery Specialists Logo" class="h-10 w-auto mx-auto mb-4">
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 bg-white rounded-lg shadow-md my-8">
+        <h3 class="text-2xl font-bold text-primary mb-4 text-center">Core Expertise: Industrial Battery Services</h3>
+        <p class="text-secondary mb-2">We provide a full spectrum of battery services designed to maximize performance and lifespan, ensuring your operations never lose power. Our services are balanced to provide comprehensive support, from sales to end-of-life care.</p>
+        
+        <div class="flex flex-col md:flex-row md:space-x-8 mt-4">
+            <ul class="space-y-3 w-full md:w-1/2">
+                <li class="service-list-item">
+                    <span class="icon">⚡</span> Service & Diagnostics
+                </li>
+                <li class="service-list-item">
+                    <span class="icon">🛒</span> Battery, Equipment, & Charger Sales
+                </li>
+                <li class="service-list-item">
+                    <span class="icon">♻️</span> Battery Reconditioning
+                </li>
+                <li class="service-list-item">
+                    <span class="icon">🚚</span> Removals & Installations
+                </li>
+                <li class="service-list-item">
+                    <span class="icon">🛠️</span> Battery Maintenance
+                </li>
+                <li class="service-list-item">
+                    <span class="icon">♻️</span> Battery Recycling
+                </li>
+            </ul>
+            
+            <div class="w-full md:w-1/2 mt-8 md:mt-0 chart-container-specific">
+                <canvas id="batteryServicesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="index.html" class="nav-button">Back to Overview</a>
+        </div>
+    </main>
+
+    <footer class="header-bg text-white mt-8 p-6 text-center">
+        <p>&copy; 2025 Battery Services International. All rights reserved.</p>
+        <p class="text-sm text-blue-200">Your trusted partner for a more efficient and powerful operation.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const FONT_COLOR = '#003F5C';
+            const GRID_COLOR = '#D3D3D3';
+            const PALETTE = {
+                primary: '#003F5C',
+                secondary: '#366E8A',
+                accent: '#7CB5D3',
+                light: '#C1E7FF',
+                background: '#F2F2F2'
+            };
+
+            const wrapLabel = (label, maxWidth = 16) => {
+                if (label.length <= maxWidth) {
+                    return label;
+                }
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                for (const word of words) {
+                    if ((currentLine + word).length > maxWidth) {
+                        lines.push(currentLine.trim());
+                        currentLine = '';
+                    }
+                    currentLine += word + ' ';
+                }
+                lines.push(currentLine.trim());
+                return lines.filter(line => line.length > 0);
+            };
+
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                }
+                return label;
+            };
+            
+            const commonChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: FONT_COLOR,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: tooltipTitleCallback
+                        }
+                    }
+                }
+            };
+
+            const batteryServicesCtx = document.getElementById('batteryServicesChart');
+            if (batteryServicesCtx) {
+                const rawLabels = [
+                    'Service & Diagnostics',
+                    'Battery, Equipment, & Charger Sales',
+                    'Battery Reconditioning',
+                    'Removals & Installations',
+                    'Battery Maintenance',
+                    'Battery Recycling'
+                ];
+                const dataValues = [13, 20, 19, 10, 18, 20]; 
+                
+                new Chart(batteryServicesCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: rawLabels.map(label => wrapLabel(label)),
+                        datasets: [{
+                            label: 'Service Distribution',
+                            data: dataValues,
+                            backgroundColor: [
+                                PALETTE.accent, 
+                                PALETTE.primary,
+                                '#A9A9A9', 
+                                PALETTE.secondary,
+                                PALETTE.light,
+                                '#5C9EAD'
+                            ],
+                            borderColor: PALETTE.background,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        ...commonChartOptions,
+                        indexAxis: 'y',
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: GRID_COLOR,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: FONT_COLOR
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: FONT_COLOR
+                                }
+                            }
+                        },
+                        plugins: {
+                            ...commonChartOptions.plugins,
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
